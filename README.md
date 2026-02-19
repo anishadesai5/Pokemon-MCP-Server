@@ -1,23 +1,37 @@
-# 🧩 Pokemon MCP Server Demo
+# Pokemon MCP Server
 
-This is a simple MCP (Model Context Protocol) server that connects to the [PokéAPI](https://pokeapi.co/) and exposes tools that an LLM can use to fetch Pokémon data, list popular Pokémon, and build a tournament squad.
+A MCP (Model Context Protocol) server that connects to two APIs — **[PokéAPI](https://pokeapi.co/)** for live Pokémon data and the **[Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/)** (free, no key needed) for real-world animal facts — and exposes tools that an LLM (like Claude) can use to fetch, explore, and battle Pokémon.
 
-It uses the [FastMCP](https://github.com/chain-ml/model-context-protocol) library and `httpx` to fetch live Pokémon info via a standardized protocol that works seamlessly with LLMs and AI agents.
+Built with [FastMCP](https://github.com/chain-ml/model-context-protocol) and `httpx`.
 
-## 🚀 Features
+## Tools
 
-- Get detailed info about any Pokémon
-- Create a powerful tournament squad
-- List popular Pokémon picks
+| Tool | Description |
+|------|-------------|
+| `get_pokemon_info` | Get detailed info (types, abilities, stats) for any Pokémon by name |
+| `list_popular_pokemon` | List popular tournament-ready Pokémon picks |
+| `create_tournament_squad` | Build a powerful 6-Pokémon squad for a tournament |
+| `find_pokemon_by_type` | Find top 5 Pokémon of a given type (e.g. fire, water, psychic) with stats |
+| `battle_simulator` | Simulate a 1v1 battle between two Pokémon based on their stats |
+| `pokemon_real_animal` | Find which real animal a Pokémon resembles, with fun facts pulled from the Wikipedia API |
 
-## 📦 Requirements
+## How `pokemon_real_animal` Works
+
+For animal data, the tool uses the **Wikipedia API** (free, no API key needed) to pull real-world animal facts. Here's how it works:
+
+1. Uses a hardcoded mapping of Pokémon → real animal (e.g. Pikachu → Mouse, Garchomp → Hammerhead Shark)
+2. Hits Wikipedia's REST API to fetch a summary about that animal
+3. Returns a fun comparison alongside the Pokémon's stats
+
+> Covers 60+ Pokémon with known real-world inspirations.
+
+## Requirements
 
 - Python 3.8+
-- Node.js (for some LLM hosts that require it)
 - `httpx`
 - `mcp` (Model Context Protocol library)
 
-## ⚙️ Installation
+## Installation
 
 ```bash
 # Clone the repo
@@ -32,23 +46,35 @@ python -m venv venv
 # Install dependencies
 pip install httpx "mcp[cli]"
 ```
-## ⚙️ Quick Start Using `uv`
 
-If you prefer using `uv`, follow these steps:
+
+## Running the Server
 
 ```bash
-# Create a new directory for our project
-uv init pokemon
-cd pokemon
-
-# Create virtual environment and activate it
-uv venv
-.venv\Scripts\activate  # On Windows
-# source .venv/bin/activate  # On macOS/Linux
-
-# Install dependencies
-uv add mcp[cli] httpx
-
-# Create our server file
-new-item pokemon.py  # On PowerShell
+python poke.py
 ```
+
+The server runs over `stdio` transport, making it compatible with Claude Desktop and other MCP-compatible LLM hosts.
+
+## Connect to Claude Desktop
+
+Add this to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "pokemon": {
+      "command": "python",
+      "args": ["/path/to/poke.py"]
+    }
+  }
+}
+```
+
+## Example Interactions
+
+- "What are Charizard's stats?"
+- "Find me the top fire type Pokémon"
+- "Simulate a battle between Pikachu and Mewtwo"
+- "What real animal does Garchomp resemble?"
+- "Build me a tournament squad"
